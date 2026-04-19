@@ -1,0 +1,59 @@
+{
+  "trained_at": "2026-04-15T22:05:48.301965",
+  "n_features": 28,
+  "feature_names": [
+    "oil",
+    "texture",
+    "redness",
+    "acne_edge",
+    "saturation",
+    "brightness",
+    "r_mean",
+    "g_mean",
+    "b_mean",
+    "r_std",
+    "g_std",
+    "b_std",
+    "hist_0",
+    "hist_1",
+    "hist_2",
+    "hist_3",
+    "hist_4",
+    "hist_5",
+    "hist_6",
+    "hist_7",
+    "hist_8",
+    "hist_9",
+    "hist_10",
+    "hist_11",
+    "hist_12",
+    "hist_13",
+    "hist_14",
+    "hist_15"
+  ],
+  "acne_model": {
+    "algorithm": "RandomForest",
+    "accuracy": 0.7252,
+    "n_classes": 5,
+    "classes": {
+      "0": "unknown",
+      "1": "acne_cystic",
+      "2": "acne_open_comedo",
+      "3": "acne_pustular",
+      "4": "pigmentation"
+    },
+    "n_train": 1044
+  },
+  "skin_type_model": {
+    "algorithm": "RandomForest",
+    "accuracy": 1.0,
+    "n_classes": 4,
+    "classes": {
+      "0": "oily",
+      "1": "combination",
+      "2": "sensitive",
+      "3": "normal"
+    },
+    "n_train": 6400
+  }
+}

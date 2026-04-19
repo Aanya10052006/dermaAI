@@ -1,0 +1,15 @@
+{
+  "acne": {
+    "0": "unknown",
+    "1": "acne_cystic",
+    "2": "acne_open_comedo",
+    "3": "acne_pustular",
+    "4": "pigmentation"
+  },
+  "skin_type": {
+    "0": "oily",
+    "1": "combination",
+    "2": "sensitive",
+    "3": "normal"
+  }
+}

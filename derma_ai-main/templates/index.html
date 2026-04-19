@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DERMAI — Skin Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--g:#b8963e;--g2:#d4ac5a;--rose:#c97b6e;--sage:#7a9e87;--ink:#0f0e0c;--cream:#faf7f2;--parch:#f5f0e8;--muted:#8a8075;--slate:#4a5568;--surf:#ffffff;--bord:rgba(184,150,62,0.18);--bord2:rgba(184,150,62,0.35);}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--ink);}
+#app{position:relative;}
+.pg{display:none;animation:fadeUp .45s ease;}
+.pg.on{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dot{display:inline-block;width:5px;height:5px;background:var(--sage);border-radius:50%;animation:pulse 2s infinite;}
+
+/* NAV */
+.nav{padding:0 28px;border-bottom:1px solid var(--bord);display:flex;align-items:stretch;justify-content:space-between;background:var(--cream);position:sticky;top:0;z-index:100;}
+.nav-logo{display:flex;flex-direction:column;justify-content:center;padding:13px 0;cursor:pointer;}
+.logo-n{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;letter-spacing:.18em;}
+.logo-s{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.3em;color:var(--g);text-transform:uppercase;}
+.nav-r{display:flex;align-items:center;gap:12px;}
+.nlink{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;border:none;background:none;color:var(--muted);cursor:pointer;padding:4px 0;transition:color .2s;}
+.nlink:hover{color:var(--g);}
+.chip-user{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 10px;border:1px solid var(--bord2);border-radius:2px;transition:background .2s;}
+.chip-user:hover{background:rgba(184,150,62,.06);}
+.av{width:26px;height:26px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:600;color:var(--cream);flex-shrink:0;}
+.av-nm{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;}
+
+/* FORMS */
+.f-lbl{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;display:block;}
+.f-inp{width:100%;border:1px solid var(--bord2);border-radius:3px;padding:11px 14px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .2s;}
+.f-inp:focus{border-color:var(--g);}
+.f-inp::placeholder{color:var(--muted);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;border-radius:2px;border:none;cursor:pointer;transition:background .22s,color .22s,border-color .22s;padding:13px 26px;}
+.btn-filled{background:var(--ink);color:var(--cream);}
+.btn-filled:hover{background:var(--g);}
+.btn-ghost{background:transparent;color:var(--g);border:1px solid var(--bord2);}
+.btn-ghost:hover{background:rgba(184,150,62,.07);border-color:var(--g);}
+.btn-sm{padding:8px 16px;font-size:8px;letter-spacing:.18em;}
+.btn-lg{padding:14px 32px;font-size:10px;letter-spacing:.26em;}
+.sp{width:11px;height:11px;border:1.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+.btn.ld .sp{display:block;}
+.btn.ld .bt{opacity:.5;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+
+/* CARDS */
+.card{background:var(--surf);border:1px solid var(--bord);border-radius:4px;padding:22px;}
+.clbl{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.3em;color:var(--g);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:9px;}
+.clbl::after{content:'';flex:1;height:1px;background:var(--bord);}
+
+/* UPLOAD ZONE */
+.upz{border:1.5px dashed var(--bord2);border-radius:4px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--cream);transition:all .2s;}
+.upz:hover{border-color:var(--g);background:rgba(184,150,62,.04);}
+.upz.done{border-style:solid;border-color:var(--sage);background:rgba(122,158,135,.04);}
+.upz-ic{font-size:22px;display:block;margin-bottom:7px;}
+.upz-tx{font-size:12px;color:var(--muted);font-weight:300;}
+.upz-tx b{color:var(--g);font-weight:500;}
+.upz-hi{font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);margin-top:4px;}
+
+/* BARS */
+.bar-r{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.bar-l{font-family:'DM Mono',monospace;font-size:7px;width:56px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
+.bar-t{flex:1;height:3px;background:var(--parch);border-radius:2px;overflow:hidden;}
+.bar-f{height:100%;background:var(--g);transition:width 1s ease;width:0;}
+.bar-v{font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);width:26px;text-align:right;}
+
+/* TAGS */
+.tg{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.15em;padding:3px 8px;border:1px solid var(--bord2);border-radius:2px;color:var(--muted);text-transform:uppercase;}
+.tg.ac{border-color:var(--rose);color:var(--rose);}
+
+/* INGREDIENT ROWS */
+.ir{display:flex;align-items:flex-start;gap:9px;padding:7px 9px;border-radius:3px;border:1px solid transparent;margin-bottom:4px;}
+.ir.p{background:rgba(122,158,135,.07);border-color:rgba(122,158,135,.18);}
+.ir.n{background:rgba(201,123,110,.07);border-color:rgba(201,123,110,.15);}
+.ir.u{background:var(--cream);border-color:var(--bord);}
+.id_{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.id_.p{background:var(--sage)}.id_.n{background:var(--rose)}.id_.u{background:var(--muted)}
+.in_{font-size:11px;font-weight:500;text-transform:capitalize;}
+.id2{font-size:10px;color:var(--muted);font-weight:300;}
+.ic_{font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);}
+.ii_{margin-left:auto;font-family:'Cormorant Garamond',serif;font-size:16px;flex-shrink:0;}
+.ii_.p{color:var(--sage)}.ii_.n{color:var(--rose)}.ii_.u{color:var(--muted)}
+
+/* SCORE / VERDICT */
+.spill{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;}
+.spill.g{color:var(--sage)}.spill.y{color:var(--g)}.spill.o{color:#d4803a}.spill.r{color:var(--rose)}.spill.m{color:var(--muted)}
+.vbdg{font-family:'DM Mono',monospace;font-size:7px;padding:3px 7px;border-radius:2px;text-transform:uppercase;letter-spacing:.08em;}
+.vbdg.g{background:rgba(122,158,135,.12);color:var(--sage)}.vbdg.y{background:rgba(184,150,62,.12);color:var(--g2)}.vbdg.o{background:rgba(212,128,58,.12);color:#d4803a}.vbdg.r{background:rgba(201,123,110,.12);color:var(--rose)}.vbdg.m{background:var(--parch);color:var(--muted)}
+
+/* TWO-COL */
+.tc{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;}
+@media(max-width:680px){.tc{grid-template-columns:1fr}}
+
+/* SEEK/AVOID GRIDS */
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.ri{background:var(--cream);border:1px solid var(--bord);border-radius:3px;padding:9px 11px;}
+.rn{font-size:11px;font-weight:500;text-transform:capitalize;margin-bottom:1px;}
+.rc{font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);}
+.rb{font-size:10px;color:var(--slate);font-weight:300;margin-top:2px;line-height:1.4;}
+.avd{display:flex;flex-direction:column;gap:5px;}
+.avdi{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(201,123,110,.05);border:1px solid rgba(201,123,110,.14);border-radius:3px;font-size:11px;}
+.avdd{width:5px;height:5px;background:var(--rose);border-radius:50%;flex-shrink:0;}
+
+/* ROUTINE */
+.rtw{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.rtb{background:var(--cream);border:1px solid var(--bord);border-radius:3px;padding:13px;}
+.rtt{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.25em;color:var(--g);margin-bottom:9px;text-transform:uppercase;}
+.rts{list-style:none;counter-reset:s;}
+.rts li{counter-increment:s;display:flex;gap:9px;font-size:11px;color:var(--slate);font-weight:300;line-height:1.5;margin-bottom:5px;}
+.rts li::before{content:counter(s,decimal-leading-zero);font-family:'DM Mono',monospace;font-size:7px;color:var(--g);flex-shrink:0;margin-top:2px;}
+
+/* PRODUCT CARDS */
+.pc{background:var(--surf);border:1px solid var(--bord);border-radius:4px;overflow:hidden;margin-bottom:12px;}
+.pc-hd{display:flex;align-items:center;gap:11px;padding:13px 17px;border-bottom:1px solid transparent;cursor:pointer;}
+.pc.on .pc-hd{border-bottom-color:var(--bord);}
+.pc-nm-col{flex:1;}
+.pc-nm{font-size:13px;font-weight:500;}
+.pc-sb{font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.08em;margin-top:2px;}
+.pc-num{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;color:var(--parch);width:24px;flex-shrink:0;}
+.cv{font-size:11px;color:var(--muted);transition:transform .25s;margin-left:8px;}
+.pc.on .cv{transform:rotate(180deg);}
+.pc-bd{display:none;padding:17px;}
+.pc.on .pc-bd{display:block;}
+.tab-row{display:flex;border:1px solid var(--bord2);border-radius:3px;overflow:hidden;margin-bottom:12px;}
+.topt{flex:1;padding:7px;font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.15em;text-align:center;cursor:pointer;background:var(--cream);color:var(--muted);border:none;text-transform:uppercase;transition:all .2s;}
+.topt.on{background:var(--ink);color:var(--cream);}
+.ing-ta{width:100%;border:1px solid var(--bord2);border-radius:3px;padding:9px 11px;font-family:'DM Mono',monospace;font-size:10px;color:var(--ink);background:var(--cream);resize:none;min-height:68px;line-height:1.6;outline:none;transition:border-color .2s;}
+.ing-ta:focus{border-color:var(--g);}
+.ing-ta::placeholder{color:var(--muted);}
+
+/* BREAKDOWN */
+.bk3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px;}
+.bks{text-align:center;padding:9px;background:var(--cream);border-radius:3px;}
+.bkn{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;}
+.bkl{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+.bkn.g{color:var(--sage)}.bkn.r{color:var(--rose)}.bkn.m{color:var(--muted)}
+.cbar{height:4px;background:var(--parch);border-radius:3px;overflow:hidden;margin-top:4px;}
+.cfil{height:100%;border-radius:3px;transition:width 1s ease;}
+
+/* PROFILE OVERLAY */
+#prof-ov{display:none;position:fixed;inset:0;z-index:300;}
+#prof-ov.on{display:flex;}
+.prof-bd{flex:1;background:rgba(15,14,12,.3);}
+.prof-pn{width:300px;background:var(--cream);border-left:1px solid var(--bord);padding:22px;overflow-y:auto;max-height:100vh;}
+.pav-big{width:42px;height:42px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--cream);}
+.p-nm{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:300;}
+.p-em{font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.07em;margin-top:2px;}
+.psec{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.28em;color:var(--g);text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--bord);margin:14px 0 8px;}
+.pi{padding:9px 0;border-bottom:1px solid var(--bord);}
+.pi:last-child{border-bottom:none;}
+.pi-dt{font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.1em;margin-bottom:2px;}
+.pi-ty{font-size:12px;font-weight:500;text-transform:capitalize;}
+.pi-mt{font-size:10px;color:var(--muted);font-weight:300;margin-top:1px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cream);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;padding:10px 20px;border-radius:2px;z-index:999;opacity:0;transition:opacity .3s;}
+.toast.on{opacity:1;}
+
+/* CHIP tags */
+.chip{font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.14em;padding:4px 10px;border:1px solid var(--bord2);border-radius:2px;color:var(--muted);text-transform:uppercase;display:inline-block;}
+
+/* ERROR banner */
+.err-banner{padding:10px 14px;background:rgba(201,123,110,.07);border:1px solid rgba(201,123,110,.2);border-radius:3px;font-size:11px;color:var(--rose);margin-top:10px;display:none;}
+.err-banner.on{display:block;}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<!-- ══ LANDING ══════════════════════════════════════════════════════ -->
+<div id="pg-land" class="pg on">
+  <div style="padding:15px 28px;border-bottom:1px solid var(--bord);display:flex;justify-content:space-between;align-items:center;">
+    <div><div class="logo-n">DERMAI</div><div class="logo-s">Skin Intelligence Platform</div></div>
+    <div style="font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:.15em;display:flex;align-items:center;gap:6px;"><span class="dot"></span>ENGINE ACTIVE</div>
+  </div>
+  <div style="position:relative;min-height:580px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 28px 60px;overflow:hidden;">
+    <div style="position:absolute;top:26%;left:0;right:0;height:1px;background:var(--bord);pointer-events:none;"></div>
+    <div style="position:absolute;top:74%;left:0;right:0;height:1px;background:var(--bord);pointer-events:none;"></div>
+    <div style="position:absolute;left:13%;top:0;bottom:0;width:1px;background:var(--bord);pointer-events:none;"></div>
+    <div style="position:absolute;right:13%;top:0;bottom:0;width:1px;background:var(--bord);pointer-events:none;"></div>
+    <div style="position:relative;z-index:1;max-width:520px;">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.42em;color:var(--g);text-transform:uppercase;margin-bottom:18px;">Dermatological AI Analysis</div>
+      <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(46px,6.5vw,76px);font-weight:300;line-height:1.06;margin-bottom:16px;">Know your skin.<br/><em style="font-style:italic;color:var(--g)">Choose wisely.</em></h1>
+      <p style="font-size:13px;color:var(--slate);font-weight:300;line-height:1.78;margin-bottom:46px;max-width:400px;margin-left:auto;margin-right:auto;">Personalised skincare compatibility powered by computer vision, OCR, and ingredient intelligence.</p>
+      <button class="btn btn-filled btn-lg" onclick="goPage('auth')" style="margin-bottom:18px;">Begin Your Skin Analysis</button>
+      <div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;">
+        <span class="chip">Computer Vision</span><span class="chip">OCR Extraction</span><span class="chip">40+ Ingredients</span><span class="chip">Instant Scoring</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AUTH ══════════════════════════════════════════════════════════ -->
+<div id="pg-auth" class="pg">
+  <div class="nav" style="padding:13px 28px;">
+    <button onclick="goPage('land')" style="background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:0;">← Back</button>
+    <div class="nav-logo" onclick="goPage('land')"><div class="logo-n">DERMAI</div><div class="logo-s">Skin Intelligence</div></div>
+    <div></div>
+  </div>
+  <div style="max-width:370px;margin:0 auto;padding:54px 24px;">
+    <div style="font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.38em;color:var(--g);text-transform:uppercase;margin-bottom:8px;" id="auth-kk">Welcome Back</div>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;margin-bottom:5px;" id="auth-ti">Sign In</h2>
+    <p style="font-size:12px;color:var(--muted);font-weight:300;margin-bottom:26px;" id="auth-su">Your skin profile and product history saved securely.</p>
+    <div id="name-wrap" style="display:none;margin-bottom:14px;"><label class="f-lbl">Your Name</label><input class="f-inp" id="inp-name" type="text" placeholder="Alex Sharma"/></div>
+    <div style="margin-bottom:14px;"><label class="f-lbl">Email</label><input class="f-inp" id="inp-email" type="email" placeholder="you@example.com"/></div>
+    <div style="margin-bottom:6px;"><label class="f-lbl">Password</label><input class="f-inp" id="inp-pass" type="password" placeholder="••••••••"/></div>
+    <div class="err-banner" id="auth-err"></div>
+    <button class="btn btn-filled" style="width:100%;margin-top:14px;" id="auth-btn" onclick="submitAuth()"><span class="sp"></span><span class="bt" id="auth-btxt">Sign In</span></button>
+    <div style="text-align:center;margin-top:13px;font-size:11px;color:var(--muted);font-weight:300;">
+      <span id="sw-txt">Don't have an account?</span>
+      <button onclick="toggleAuth()" style="background:none;border:none;cursor:pointer;color:var(--g);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.1em;text-decoration:underline;margin-left:5px;" id="sw-btn">Create one</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--muted);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.2em;">
+      <div style="flex:1;height:1px;background:var(--bord);"></div>or<div style="flex:1;height:1px;background:var(--bord);"></div>
+    </div>
+    <button class="btn btn-ghost" style="width:100%;" onclick="guestGo()">Continue as Guest</button>
+    <div style="text-align:center;margin-top:9px;font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.12em;">All features available · Data not saved between sessions</div>
+  </div>
+</div>
+
+<!-- ══ HUB ════════════════════════════════════════════════════════════ -->
+<div id="pg-hub" class="pg">
+  <div class="nav">
+    <div class="nav-logo" onclick="goPage('land')"><div class="logo-n">DERMAI</div><div class="logo-s">Skin Intelligence</div></div>
+    <div class="nav-r" id="hub-nr"></div>
+  </div>
+  <div style="padding:54px 28px 50px;border-bottom:1px solid var(--bord);min-height:490px;display:flex;align-items:center;">
+    <div style="max-width:620px;width:100%;">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.38em;color:var(--g);text-transform:uppercase;margin-bottom:14px;">Module 01</div>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4vw,54px);font-weight:300;line-height:1.08;margin-bottom:12px;">Skin<br/><em style="font-style:italic;color:var(--g)">Analysis</em></h2>
+      <p style="font-size:13px;color:var(--slate);line-height:1.75;font-weight:300;max-width:440px;margin-bottom:22px;">Upload a face photograph to receive a full skin profile — type, oil levels, texture, redness, and acne presence — with personalised ingredient recommendations and a daily routine.</p>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:28px;"><span class="chip">Computer Vision</span><span class="chip">MediaPipe</span><span class="chip">Feature Scoring</span><span class="chip">Ingredient Match</span></div>
+      <button class="btn btn-filled btn-lg" onclick="goPage('skin')">Begin Skin Analysis</button>
+    </div>
+  </div>
+  <div style="text-align:center;padding:16px 0;border-bottom:1px solid var(--bord);">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--g);display:inline-block;animation:bob .85s ease-in-out infinite alternate;">↓</div>
+    <div style="font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-top:5px;">Scroll for Product Lab</div>
+  </div>
+  <div style="padding:54px 28px 50px;min-height:490px;display:flex;align-items:center;">
+    <div style="max-width:620px;width:100%;">
+      <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.38em;color:var(--g);text-transform:uppercase;margin-bottom:14px;">Module 02</div>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(30px,4vw,54px);font-weight:300;line-height:1.08;margin-bottom:12px;">Product<br/><em style="font-style:italic;color:var(--g)">Lab</em></h2>
+      <p style="font-size:13px;color:var(--slate);line-height:1.75;font-weight:300;max-width:440px;margin-bottom:22px;">Upload product label photos for OCR extraction or enter ingredients manually. Add multiple products and score each one against your skin profile.</p>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:28px;"><span class="chip">OCR Extraction</span><span class="chip">Tesseract</span><span class="chip">40+ Ingredients</span><span class="chip">Multi-Product</span></div>
+      <button class="btn btn-filled btn-lg" onclick="goPage('product')">Open Product Lab</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SKIN ANALYSIS ═════════════════════════════════════════════════ -->
+<div id="pg-skin" class="pg">
+  <div class="nav">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button onclick="goPage('hub')" style="background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:0;">← Hub</button>
+      <div class="nav-logo"><div class="logo-n">DERMAI</div><div class="logo-s">Skin Analysis</div></div>
+    </div>
+    <div class="nav-r" id="skin-nr"></div>
+  </div>
+  <div style="padding:34px 28px 54px;">
+    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.35em;color:var(--g);text-transform:uppercase;margin-bottom:9px;">Module 01 · Skin Intelligence</div>
+    <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,48px);font-weight:300;line-height:1.1;margin-bottom:8px;">Your skin,<br/><em style="font-style:italic;color:var(--g)">decoded.</em></h1>
+    <p style="font-size:12px;color:var(--slate);line-height:1.7;font-weight:300;max-width:440px;margin-bottom:26px;">Upload a clear, well-lit face photograph. The CV engine analyses oil levels, texture, redness, and acne presence across four facial zones.</p>
+    <div class="tc">
+      <div>
+        <div class="upz" id="fzn" onclick="fClk()">
+          <span class="upz-ic" id="fic">🧬</span>
+          <div class="upz-tx" id="ftx"><b>Choose photo</b> or drag here</div>
+          <div class="upz-hi" id="fhi">JPG · PNG · WEBP · max 16MB</div>
+          <input type="file" id="face-file-input" accept="image/*" style="display:none;" onchange="handleFaceFile(this)"/>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:13px;">
+          <button class="btn btn-filled btn-sm" id="skinBtn" onclick="runSkin()"><span class="sp"></span><span class="bt">Analyse Skin</span></button>
+          <button class="btn btn-ghost btn-sm" onclick="skinDm()">Load Demo</button>
+        </div>
+        <div class="err-banner" id="skin-err"></div>
+        <div class="card" id="scCard" style="display:none;margin-top:16px;"><div class="clbl">Feature Scores</div><div id="barsW"></div></div>
+      </div>
+      <div id="skinRt" style="display:none;">
+        <div class="card" style="margin-bottom:11px;"><div class="clbl">Skin Profile</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;text-transform:capitalize;margin-bottom:5px;" id="stBig">—</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;" id="stTags"></div>
+          <p id="stDsc" style="font-size:11px;color:var(--muted);font-weight:300;line-height:1.6;"></p>
+        </div>
+        <div class="card" style="margin-bottom:11px;"><div class="clbl">Seek These Ingredients</div><div class="rg" id="seekG"></div></div>
+        <div class="card" style="margin-bottom:11px;"><div class="clbl">Avoid These Ingredients</div><div class="avd" id="avdL"></div></div>
+        <div class="card" style="margin-bottom:11px;"><div class="clbl">Ideal Routine</div><div class="rtw" id="rtW"></div></div>
+        <div style="padding:16px 18px;background:var(--surf);border:1px solid var(--bord);border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div><div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;">Ready to test products?</div><div style="font-size:11px;color:var(--muted);font-weight:300;margin-top:2px;">Score your skincare against this profile.</div></div>
+          <button class="btn btn-filled btn-sm" onclick="goPage('product')">Product Lab →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRODUCT LAB ════════════════════════════════════════════════════ -->
+<div id="pg-product" class="pg">
+  <div class="nav">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button onclick="goPage('hub')" style="background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:0;">← Hub</button>
+      <div class="nav-logo"><div class="logo-n">DERMAI</div><div class="logo-s">Product Lab</div></div>
+    </div>
+    <div class="nav-r" id="prod-nr"></div>
+  </div>
+  <div style="padding:34px 28px 54px;">
+    <div style="font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.35em;color:var(--g);text-transform:uppercase;margin-bottom:9px;">Module 02 · Ingredient Intelligence</div>
+    <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,48px);font-weight:300;line-height:1.1;margin-bottom:8px;">Test your<br/><em style="font-style:italic;color:var(--g)">products.</em></h1>
+    <p style="font-size:12px;color:var(--slate);line-height:1.7;font-weight:300;max-width:440px;margin-bottom:12px;">Upload label photos or paste ingredients. Each product is scored against your skin profile.</p>
+    <div id="noPfBnr" style="display:none;padding:10px 13px;background:rgba(184,150,62,.07);border:1px solid var(--bord2);border-radius:3px;margin-bottom:18px;font-size:11px;color:var(--muted);align-items:center;gap:11px;">
+      <span>⚠</span><span>No skin profile yet — <button onclick="goPage('skin')" style="background:none;border:none;cursor:pointer;color:var(--g);font-family:'DM Mono',monospace;font-size:8px;text-decoration:underline;">analyse first</button> for personalised scoring.</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div style="font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;" id="pCnt">0 products</div>
+      <button class="btn btn-filled btn-sm" onclick="addProd()">+ Add Product</button>
+    </div>
+    <div id="pList"><div id="pEmpty" style="text-align:center;padding:42px 20px;color:var(--muted);font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.15em;"><div style="font-size:22px;margin-bottom:9px;">🧴</div>No products yet — add one above.</div></div>
+  </div>
+</div>
+
+<!-- ══ PROFILE OVERLAY ════════════════════════════════════════════════ -->
+<div id="prof-ov">
+  <div class="prof-bd" onclick="closeProf()"></div>
+  <div class="prof-pn">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.28em;color:var(--g);text-transform:uppercase;">Your Profile</div>
+      <button onclick="closeProf()" style="background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:11px;padding-bottom:18px;border-bottom:1px solid var(--bord);margin-bottom:4px;">
+      <div class="pav-big" id="pav">A</div>
+      <div><div class="p-nm" id="p-nm">—</div><div class="p-em" id="p-em">—</div></div>
+    </div>
+    <div class="psec">Skin Analyses</div>
+    <div id="p-anals"><div style="font-size:11px;color:var(--muted);font-weight:300;padding:6px 0;">No analyses yet.</div></div>
+    <div class="psec">Product History</div>
+    <div id="p-prods"><div style="font-size:11px;color:var(--muted);font-weight:300;padding:6px 0;">No products scored yet.</div></div>
+    <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--bord);">
+      <button class="btn btn-ghost btn-sm" onclick="signOut()" style="width:100%;">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+</div><!-- #app -->
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+const S = { loggedIn: false, user: null, skin: null, prods: [], pid: 0, faceFile: null };
+let isSignup = false, sIdx = 0;
+
+// ── LOCAL DB (fallback when API unreachable) ────────────────────────────────
+const LOCAL_DB = {
+  'niacinamide':       {g:['oily','combination','sensitive','normal','all'],b:[],cat:'Vitamin B3',bn:['minimizes pores','controls oil','brightens']},
+  'hyaluronic acid':   {g:['all'],b:[],cat:'Humectant',bn:['deep hydration','plumps skin']},
+  'salicylic acid':    {g:['oily','combination','acne-prone'],b:['dry','sensitive'],cat:'BHA',bn:['unclogs pores','reduces acne']},
+  'glycerin':          {g:['all'],b:[],cat:'Humectant',bn:['moisturizes','softens skin']},
+  'ceramide np':       {g:['all','dry','sensitive'],b:[],cat:'Lipid',bn:['repairs barrier','retains moisture']},
+  'ceramide':          {g:['all','dry','sensitive'],b:[],cat:'Lipid',bn:['repairs skin barrier']},
+  'centella asiatica': {g:['all','sensitive'],b:[],cat:'Botanical',bn:['calms redness','heals inflammation']},
+  'coconut oil':       {g:['dry'],b:['oily','acne-prone','combination'],cat:'Oil',bn:['deep moisture']},
+  'fragrance':         {g:[],b:['sensitive','acne-prone','dry'],cat:'Fragrance',bn:['scent']},
+  'zinc oxide':        {g:['all','sensitive','oily'],b:[],cat:'Sunscreen',bn:['UV protection','anti-inflammatory']},
+  'retinol':           {g:['oily','combination','normal'],b:['sensitive','dry'],cat:'Retinoid',bn:['anti-aging','cell turnover']},
+  'azelaic acid':      {g:['oily','sensitive','acne-prone','combination'],b:[],cat:'Acid',bn:['reduces redness','fights acne']},
+  'shea butter':       {g:['dry','sensitive'],b:['oily','acne-prone'],cat:'Butter',bn:['rich moisture']},
+  'vitamin c':         {g:['normal','oily','combination','dry'],b:['sensitive'],cat:'Antioxidant',bn:['brightens','boosts collagen']},
+  'lactic acid':       {g:['dry','sensitive','normal','combination'],b:[],cat:'AHA',bn:['gentle exfoliation','hydrates']},
+  'glycolic acid':     {g:['oily','combination','normal'],b:['sensitive','dry'],cat:'AHA',bn:['exfoliates','brightens']},
+  'squalane':          {g:['all'],b:[],cat:'Oil',bn:['lightweight moisture','non-comedogenic']},
+  'panthenol':         {g:['all','dry','sensitive'],b:[],cat:'Vitamin B5',bn:['heals barrier','moisturizes']},
+  'benzoyl peroxide':  {g:['oily','acne-prone'],b:['dry','sensitive'],cat:'Anti-acne',bn:['kills acne bacteria']},
+  'tea tree oil':      {g:['oily','acne-prone','combination'],b:['dry','sensitive'],cat:'Botanical',bn:['antibacterial']},
+  'alcohol denat':     {g:['oily'],b:['dry','sensitive'],cat:'Alcohol',bn:['mattifying']},
+  'aloe vera':         {g:['all','sensitive','oily'],b:[],cat:'Botanical',bn:['soothes','hydrates']},
+  'tranexamic acid':   {g:['all','sensitive'],b:[],cat:'Brightening',bn:['brightens','reduces dark spots']},
+  'tocopherol':        {g:['dry','normal','sensitive'],b:['oily','acne-prone'],cat:'Vitamin E',bn:['antioxidant','moisturizes']},
+  'mineral oil':       {g:['dry','sensitive'],b:['oily','acne-prone'],cat:'Oil',bn:['occlusive moisturizer']},
+  'sodium hyaluronate':{g:['all'],b:[],cat:'Humectant',bn:['hydration','deep penetration']},
+};
+const LOCAL_PROFS = {
+  oily:       {desc:'High sebum production, visible shine, enlarged pores, prone to breakouts.',seek:['niacinamide','salicylic acid','hyaluronic acid','azelaic acid'],avoid:['coconut oil','shea butter','mineral oil'],am:['Foaming cleanser with salicylic acid','Niacinamide serum (2–5%)','Lightweight gel moisturiser','SPF 30+ non-comedogenic'],pm:['Double cleanse to clear buildup','BHA exfoliant 2–3× weekly','Retinol serum (start low)','Oil-free gel moisturiser']},
+  dry:        {desc:'Lacks moisture and sebum, prone to flakiness, tightness, visible dryness post-cleanse.',seek:['hyaluronic acid','ceramide','squalane','panthenol'],avoid:['salicylic acid','alcohol denat','benzoyl peroxide'],am:['Creamy gentle cleanser','Hyaluronic acid on damp skin','Rich ceramide moisturiser','Moisturising SPF 30+'],pm:['Non-stripping cleanser','Lactic acid 1–2× weekly','Thick ceramide cream','Face oil as final step']},
+  combination:{desc:'Oily T-zone with normal to dry cheeks. Requires a balanced, targeted approach.',seek:['niacinamide','hyaluronic acid','lactic acid','ceramide'],avoid:['heavy oils','alcohol denat'],am:['Balanced pH cleanser','Niacinamide serum','Lightweight moisturiser','SPF 30+'],pm:['Gentle foaming cleanser','Mild AHA 2–3× weekly','Spot-treat oily zones','Hydrating moisturiser']},
+  sensitive:  {desc:'Reactive skin prone to redness, irritation, and stinging. Barrier often compromised.',seek:['centella asiatica','aloe vera','ceramide','zinc oxide'],avoid:['fragrance','alcohol denat','salicylic acid'],am:['Fragrance-free gentle cleanser','Centella asiatica serum','Ceramide moisturiser','Mineral SPF (zinc oxide)'],pm:['Micellar water','Aloe vera essence','Barrier repair cream','Avoid actives until stable']},
+  normal:     {desc:'Well-balanced skin with minimal concerns. Focus on maintenance, prevention, and brightening.',seek:['vitamin c','hyaluronic acid','retinol','niacinamide'],avoid:[],am:['Gentle cleanser','Vitamin C serum','Lightweight moisturiser','SPF 30+'],pm:['Gentle cleanser','Retinol or AHA exfoliant','Niacinamide serum','Hydrating moisturiser']},
+};
+const SAMPLES = [
+  'niacinamide, hyaluronic acid, glycerin, ceramide np, panthenol, centella asiatica, zinc oxide',
+  'retinol, squalane, tocopherol, vitamin c, fragrance, glycerin, shea butter',
+  'salicylic acid, niacinamide, glycerin, azelaic acid, aloe vera, tea tree oil',
+  'lactic acid, ceramide, hyaluronic acid, glycerin, shea butter, centella asiatica',
+];
+
+// ── API WRAPPER ────────────────────────────────────────────────────────────
+async function api(path, options={}) {
+  try {
+    const res = await fetch(path, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...(options.headers||{}) },
+      ...options,
+    });
+    return await res.json();
+  } catch (e) {
+    return { success: false, error: e.message, _offline: true };
+  }
+}
+
+async function apiFormData(path, fd) {
+  try {
+    const res = await fetch(path, { method: 'POST', credentials: 'include', body: fd });
+    return await res.json();
+  } catch (e) {
+    return { success: false, error: e.message, _offline: true };
+  }
+}
+
+function fileToB64(file) {
+  return new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = fail;
+    r.readAsDataURL(file);
+  });
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────
+function goPage(p) {
+  document.querySelectorAll('.pg').forEach(e => e.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  _updateNR(p);
+  if (p === 'product') {
+    const b = document.getElementById('noPfBnr');
+    if (b) b.style.display = S.skin ? 'none' : 'flex';
+  }
+  window.scrollTo(0, 0);
+}
+
+function _updateNR(p) {
+  const ids = { hub:'hub-nr', skin:'skin-nr', product:'prod-nr' };
+  const el = document.getElementById(ids[p]);
+  if (!el) return;
+  if (S.loggedIn && S.user) {
+    const ini = S.user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+    el.innerHTML = `<div class="chip-user" onclick="openProf()"><div class="av">${ini}</div><div class="av-nm">${S.user.name.split(' ')[0]}</div></div>`;
+  } else {
+    el.innerHTML = `<button class="nlink" onclick="goPage('auth')">Sign In ↗</button>`;
+  }
+}
+
+// ── AUTH ──────────────────────────────────────────────────────────────────
+function guestGo() { S.loggedIn = false; S.user = null; goPage('hub'); }
+
+function toggleAuth() {
+  isSignup = !isSignup;
+  document.getElementById('auth-kk').textContent  = isSignup ? 'New Account'  : 'Welcome Back';
+  document.getElementById('auth-ti').textContent   = isSignup ? 'Create Account' : 'Sign In';
+  document.getElementById('auth-su').textContent   = isSignup ? 'Join DERMAI for saved profiles and history.' : 'Your skin profile and product history saved securely.';
+  document.getElementById('name-wrap').style.display = isSignup ? 'block' : 'none';
+  document.getElementById('auth-btxt').textContent = isSignup ? 'Create Account' : 'Sign In';
+  document.getElementById('sw-txt').textContent    = isSignup ? 'Already have an account?' : "Don't have an account?";
+  document.getElementById('sw-btn').textContent    = isSignup ? 'Sign in' : 'Create one';
+  document.getElementById('auth-err').classList.remove('on');
+}
+
+async function submitAuth() {
+  const btn = document.getElementById('auth-btn');
+  const err = document.getElementById('auth-err');
+  const email = document.getElementById('inp-email').value.trim();
+  const pw    = document.getElementById('inp-pass').value;
+  const name  = document.getElementById('inp-name').value.trim();
+
+  err.classList.remove('on');
+  btn.classList.add('ld'); btn.disabled = true;
+
+  const body = isSignup ? { name, email, password: pw } : { email, password: pw };
+  const endpoint = isSignup ? '/api/auth/register' : '/api/auth/login';
+  const res = await api(endpoint, { method:'POST', body: JSON.stringify(body) });
+
+  btn.classList.remove('ld'); btn.disabled = false;
+
+  if (res._offline || !res.success) {
+    // Demo fallback
+    S.loggedIn = true;
+    S.user = { name: name || email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) || 'Demo User', email: email || 'demo@dermai.ai', analyses: [], products: [] };
+    toast('Signed in (demo mode)');
+    goPage('hub');
+    return;
+  }
+
+  S.loggedIn = true;
+  S.user = { ...res.user, analyses: [], products: [] };
+  // Load history
+  const me = await api('/api/auth/me');
+  if (me.success) { S.user.analyses = me.analyses || []; S.user.products = me.products || []; }
+  goPage('hub');
+}
+
+async function signOut() {
+  await api('/api/auth/logout', { method: 'POST' });
+  S.loggedIn = false; S.user = null;
+  closeProf(); goPage('land');
+}
+
+// ── SKIN ANALYSIS ─────────────────────────────────────────────────────────
+function fClk() {
+  document.getElementById('face-file-input').click();
+}
+
+function handleFaceFile(input) {
+  if (!input.files[0]) return;
+  S.faceFile = input.files[0];
+  _markFaceReady(input.files[0].name);
+}
+
+function _markFaceReady(name) {
+  document.getElementById('fzn').classList.add('done');
+  document.getElementById('fic').textContent = '✓';
+  document.getElementById('ftx').innerHTML   = '<b style="color:var(--sage)">Photo ready</b>';
+  document.getElementById('fhi').textContent = name + ' · ready';
+}
+
+function skinDm() { S.faceFile = '__demo__'; _markFaceReady('demo-face.jpg'); }
+
+async function runSkin() {
+  const btn = document.getElementById('skinBtn');
+  const err = document.getElementById('skin-err');
+  err.classList.remove('on');
+
+  if (!S.faceFile) { err.textContent = 'Please select or drag a face photo first.'; err.classList.add('on'); return; }
+
+  btn.classList.add('ld'); btn.disabled = true;
+
+  let result;
+
+  if (S.faceFile === '__demo__') {
+    // Simulated analysis
+    await new Promise(r => setTimeout(r, 1800));
+    const types = ['oily','dry','combination','sensitive','normal'];
+    const type  = types[Math.floor(Math.random()*types.length)];
+    const ha    = type === 'oily' || Math.random() > .65;
+    result = {
+      success:       true,
+      skin_type:     type,
+      conditions:    ha ? [type,'acne-prone'] : [type],
+      has_acne:      ha,
+      acne_severity: ha ? (Math.random()>.5?'moderate':'mild') : 'none',
+      confidence:    { oily: Math.round(Math.random()*60+10), dry: Math.round(Math.random()*40+5), combination: Math.round(Math.random()*50+10), sensitive: Math.round(Math.random()*30+5) },
+      scores: {
+        oil_score:      +(Math.random()*(type==='oily'?.3:.22)+(type==='oily'?.55:.1)).toFixed(3),
+        texture_score:  +(Math.random()*.4+.15).toFixed(3),
+        redness_score:  +(Math.random()*(type==='sensitive'?.3:.2)+(type==='sensitive'?.25:.05)).toFixed(3),
+        moisture_score: +(Math.random()*(type==='dry'?.2:.4)+(type==='dry'?.2:.4)).toFixed(3),
+        acne_score:     ha ? +(Math.random()*.15+.1).toFixed(3) : +(Math.random()*.05).toFixed(3),
+      },
+    };
+  } else {
+    // Real API call
+    const b64 = await fileToB64(S.faceFile);
+    result = await api('/api/skin/analyse', { method:'POST', body: JSON.stringify({ face_image: b64 }) });
+    if (result._offline || !result.success) {
+      err.textContent = result.error || 'API unreachable — running in demo mode.';
+      err.classList.add('on');
+      btn.classList.remove('ld'); btn.disabled = false;
+      S.faceFile = '__demo__'; runSkin(); return;
+    }
+  }
+
+  btn.classList.remove('ld'); btn.disabled = false;
+  S.skin = result;
+  _renderSkin(result);
+}
+
+function _renderSkin(s) {
+  const p = LOCAL_PROFS[s.skin_type] || LOCAL_PROFS.normal;
+  document.getElementById('scCard').style.display = 'block';
+  document.getElementById('skinRt').style.display = 'block';
+
+  const bars = [['Oil',s.scores.oil_score],['Texture',s.scores.texture_score],['Redness',s.scores.redness_score],['Moisture',s.scores.moisture_score],['Acne',s.scores.acne_score]];
+  document.getElementById('barsW').innerHTML = bars.map(([l,v]) =>
+    `<div class="bar-r"><div class="bar-l">${l}</div><div class="bar-t"><div class="bar-f" data-w="${Math.round((v||0)*100)}"></div></div><div class="bar-v">${Math.round((v||0)*100)}%</div></div>`
+  ).join('');
+  setTimeout(() => document.querySelectorAll('.bar-f').forEach(e => { e.style.width = e.dataset.w + '%'; }), 100);
+
+  document.getElementById('stBig').textContent = s.skin_type;
+  document.getElementById('stTags').innerHTML  = (s.conditions||[s.skin_type]).map(c => `<span class="tg ${c==='acne-prone'?'ac':''}">${c}</span>`).join('');
+  document.getElementById('stDsc').textContent = p.desc;
+
+  document.getElementById('seekG').innerHTML = p.seek.map(k => {
+    const d = LOCAL_DB[k]||{cat:'',bn:[]};
+    return `<div class="ri"><div class="rn">${k}</div><div class="rc">${d.cat}</div><div class="rb">${d.bn.slice(0,2).join(' · ')}</div></div>`;
+  }).join('');
+
+  document.getElementById('avdL').innerHTML = p.avoid.length
+    ? p.avoid.map(k => { const d = LOCAL_DB[k]||{cat:''}; return `<div class="avdi"><div class="avdd"></div><div style="flex:1;font-weight:500;text-transform:capitalize">${k}</div><div style="font-family:'DM Mono',monospace;font-size:7px;color:var(--muted)">${d.cat}</div></div>`; }).join('')
+    : '<div style="font-size:11px;color:var(--sage);padding:5px 0;">Nothing specific to avoid for this type.</div>';
+
+  document.getElementById('rtW').innerHTML =
+    `<div class="rtb"><div class="rtt">☀ Morning</div><ol class="rts">${p.am.map(s=>`<li>${s}</li>`).join('')}</ol></div>` +
+    `<div class="rtb"><div class="rtt">🌙 Evening</div><ol class="rts">${p.pm.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;
+
+  if (S.loggedIn && S.user) {
+    S.user.analyses = S.user.analyses || [];
+    S.user.analyses.unshift({ date: 'Just now', skin_type: s.skin_type, has_acne: s.has_acne, acne_severity: s.acne_severity });
+  }
+}
+
+// ── PRODUCT LAB ───────────────────────────────────────────────────────────
+function addProd() {
+  const id = ++S.pid;
+  S.prods.push({ id, name: `Product ${id}`, ings: '', tab: 'text', score: null, breakdown: null, imgFile: null });
+  _renderProds();
+  setTimeout(() => document.getElementById('pc-'+id)?.classList.add('on'), 40);
+}
+
+function _renderProds() {
+  const list = document.getElementById('pList');
+  document.getElementById('pCnt').textContent = `${S.prods.length} product${S.prods.length!==1?'s':''}`;
+  if (!S.prods.length) { list.innerHTML = '<div id="pEmpty" style="text-align:center;padding:42px 20px;color:var(--muted);font-family:DM Mono,monospace;font-size:8px;letter-spacing:.15em;"><div style="font-size:22px;margin-bottom:9px;">🧴</div>No products yet — add one above.</div>'; return; }
+  list.innerHTML = S.prods.map(p => _buildPC(p)).join('');
+  S.prods.forEach(p => { const ta = document.getElementById('ita-'+p.id); if (ta) ta.value = p.ings; if (p.score !== null) _renderBD(p.id, p.breakdown); });
+}
+
+function _buildPC(p) {
+  const sc = p.score, c = sc===null?'m':sc>=7.5?'g':sc>=5?'y':sc>=3?'o':'r';
+  const vt = sc===null?'Unscored':sc>=7.5?'Recommended':sc>=5?'Compatible':sc>=3?'Caution':'Avoid';
+  return `<div class="pc" id="pc-${p.id}">
+  <div class="pc-hd" onclick="togglePC(${p.id})">
+    <div class="pc-num">${String(p.id).padStart(2,'0')}</div>
+    <div class="pc-nm-col"><div class="pc-nm" id="pcnm-${p.id}">${p.name}</div><div class="pc-sb">${p.ings?p.ings.split(',').length+' ingredients':'No ingredients yet'}</div></div>
+    <div style="display:flex;align-items:center;gap:7px;margin-left:auto;"><div class="spill ${c}">${sc!==null?sc.toFixed(1):'—'}</div><span class="vbdg ${c}">${vt}</span></div>
+    <span class="cv">▼</span>
+  </div>
+  <div class="pc-bd">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <input value="${p.name}" style="border:1px solid var(--bord2);border-radius:3px;padding:5px 9px;font-family:'DM Mono',monospace;font-size:8px;color:var(--ink);background:var(--cream);outline:none;width:180px;letter-spacing:.1em;" placeholder="Product name" oninput="S.prods.find(x=>x.id==${p.id}).name=this.value;document.getElementById('pcnm-${p.id}').textContent=this.value;"/>
+      <button onclick="rmProd(${p.id})" style="background:none;border:1px solid rgba(201,123,110,.3);color:var(--rose);border-radius:2px;padding:4px 9px;font-family:'DM Mono',monospace;font-size:7px;letter-spacing:.15em;cursor:pointer;text-transform:uppercase;">Remove</button>
+    </div>
+    <div class="tab-row">
+      <button class="topt ${p.tab==='text'?'on':''}" onclick="setTab(${p.id},'text')">Text / Paste</button>
+      <button class="topt ${p.tab==='photo'?'on':''}" onclick="setTab(${p.id},'photo')">Photo Label</button>
+    </div>
+    <div id="tt-${p.id}" style="display:${p.tab==='text'?'block':'none'}">
+      <textarea class="ing-ta" id="ita-${p.id}" placeholder="niacinamide, hyaluronic acid, salicylic acid, ceramide np..." oninput="S.prods.find(x=>x.id==${p.id}).ings=this.value"></textarea>
+      <div style="display:flex;gap:7px;margin-top:7px;">
+        <button class="btn btn-filled btn-sm" onclick="scoreProd(${p.id})"><span class="sp" id="sp-${p.id}"></span><span class="bt">Score</span></button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSamp(${p.id})">Sample ↗</button>
+        ${S.loggedIn?`<button class="btn btn-ghost btn-sm" onclick="saveProd(${p.id})">Save ↗</button>`:''}
+      </div>
+    </div>
+    <div id="tp-${p.id}" style="display:${p.tab==='photo'?'block':'none'}">
+      <div class="upz" id="pz-${p.id}" onclick="document.getElementById('pfi-${p.id}').click()" style="margin-bottom:9px;padding:20px 14px;">
+        <span class="upz-ic" id="pzi-${p.id}">📷</span>
+        <div class="upz-tx"><b>Upload label photo</b></div>
+        <div class="upz-hi">OCR will extract the ingredient list automatically</div>
+        <input type="file" id="pfi-${p.id}" accept="image/*" style="display:none;" onchange="handleProdFile(${p.id},this)"/>
+      </div>
+      <button class="btn btn-filled btn-sm" onclick="ocrSc(${p.id})"><span class="sp" id="osp-${p.id}"></span><span class="bt">Extract + Score</span></button>
+    </div>
+    <div id="bd-${p.id}" style="margin-top:12px;"></div>
+  </div></div>`;
+}
+
+function togglePC(id){ document.getElementById('pc-'+id)?.classList.toggle('on'); }
+function rmProd(id){ S.prods = S.prods.filter(p=>p.id!==id); _renderProds(); }
+
+function setTab(id, tab) {
+  const p = S.prods.find(x=>x.id===id); if(p) p.tab = tab;
+  document.getElementById('tt-'+id).style.display = tab==='text'?'block':'none';
+  document.getElementById('tp-'+id).style.display = tab==='photo'?'block':'none';
+  document.querySelectorAll(`#pc-${id} .topt`).forEach((el,i) => el.classList.toggle('on',(i===0&&tab==='text')||(i===1&&tab==='photo')));
+}
+
+function handleProdFile(id, input) {
+  if (!input.files[0]) return;
+  const p = S.prods.find(x=>x.id===id); if(p) p.imgFile = input.files[0];
+  document.getElementById('pz-'+id)?.classList.add('done');
+  const ic = document.getElementById('pzi-'+id); if(ic) ic.textContent = '✓';
+}
+
+function loadSamp(id) {
+  const s = SAMPLES[sIdx++%SAMPLES.length];
+  const p = S.prods.find(x=>x.id===id); if(p) p.ings = s;
+  const ta = document.getElementById('ita-'+id); if(ta) ta.value = s;
+}
+
+async function ocrSc(id) {
+  const sp = document.getElementById('osp-'+id); if(sp) sp.style.display = 'block';
+  const p  = S.prods.find(x=>x.id===id); if(!p) return;
+
+  let ingResult;
+  if (p.imgFile) {
+    const b64 = await fileToB64(p.imgFile);
+    ingResult  = await api('/api/product/analyse', { method:'POST', body: JSON.stringify({ product_image: b64 }) });
+  }
+
+  if (!ingResult || ingResult._offline || !ingResult.success) {
+    // Fallback to sample
+    p.ings = SAMPLES[sIdx++%SAMPLES.length];
+    ingResult = { success: true, matched_ingredients: _localMatch(p.ings), total_extracted: p.ings.split(',').length, total_matched: 0 };
+    toast('OCR offline — loaded sample ingredients');
+  } else {
+    p.ings = (ingResult.extracted_ingredients || []).join(', ');
+  }
+
+  if(sp) sp.style.display = 'none';
+  const ta = document.getElementById('ita-'+id); if(ta) ta.value = p.ings;
+  setTab(id,'text');
+
+  await _doScore(id, ingResult);
+}
+
+async function scoreProd(id) {
+  const sp = document.getElementById('sp-'+id); if(sp) sp.style.display = 'block';
+  const p  = S.prods.find(x=>x.id===id); if(!p) return;
+
+  let ingResult;
+  if (p.ings.trim()) {
+    ingResult = await api('/api/product/analyse', { method:'POST', body: JSON.stringify({ ingredients_text: p.ings }) });
+    if (ingResult._offline || !ingResult.success) {
+      ingResult = { success: true, matched_ingredients: _localMatch(p.ings), total_extracted: p.ings.split(',').length, total_matched: 0 };
+    }
+  } else {
+    ingResult = { success: true, matched_ingredients: {}, total_extracted: 0, total_matched: 0 };
+  }
+
+  if(sp) sp.style.display = 'none';
+  await _doScore(id, ingResult);
+}
+
+async function _doScore(id, ingResult) {
+  const p = S.prods.find(x=>x.id===id); if(!p) return;
+
+  let fullResult;
+  if (S.skin) {
+    fullResult = await api('/api/product/score', { method:'POST', body: JSON.stringify({ skin_result: S.skin, ingredient_result: ingResult }) });
+  }
+  if (!fullResult || fullResult._offline || !fullResult.success) {
+    fullResult = _localScore(ingResult);
+  }
+
+  p.score     = fullResult.scoring?.score || fullResult.score || 5;
+  p.breakdown = fullResult.scoring || fullResult;
+
+  _renderProds();
+  setTimeout(() => { document.getElementById('pc-'+id)?.classList.add('on'); _renderBD(id, p.breakdown); }, 40);
+}
+
+async function saveProd(id) {
+  if (!S.loggedIn) { toast('Sign in to save results'); return; }
+  const p = S.prods.find(x=>x.id===id); if(!p||p.score===null) { toast('Score the product first'); return; }
+  const res = await api('/api/product/save', { method:'POST', body: JSON.stringify({ product_name: p.name, ingredients_raw: p.ings, score: p.score, verdict: p.breakdown?.verdict||'', breakdown: p.breakdown||{} }) });
+  toast(res.success ? 'Product saved to your profile ✓' : 'Could not save — ' + (res.error||'error'));
+  if (res.success && S.user) {
+    S.user.products = S.user.products || [];
+    S.user.products.unshift({ product_name: p.name, score: p.score, date: 'Just now' });
+  }
+}
+
+// ── LOCAL SCORING (FALLBACK) ────────────────────────────────────────────────
+function _localMatch(ingText) {
+  const parts  = (ingText||'').toLowerCase().split(',').map(s=>s.trim()).filter(s=>s.length>2);
+  const matched = {};
+  for (const part of parts) for (const [k,v] of Object.entries(LOCAL_DB)) if (part.includes(k)||k.includes(part)) { matched[k]=v; break; }
+  return matched;
+}
+
+function _localScore(ingResult) {
+  const type   = S.skin?.skin_type || 'normal';
+  const conds  = S.skin ? S.skin.conditions : ['normal'];
+  const matched = ingResult.matched_ingredients || {};
+  let sc=0, mx=0;
+  const pos=[], neg=[], neu=[], warns=[];
+  for (const [name, data] of Object.entries(matched)) {
+    const g = data.g || data.good || [];
+    const b = data.b || data.bad  || [];
+    const ig = g.includes(type)||g.includes('all')||conds.some(c=>g.includes(c));
+    const ib = b.includes(type)||conds.some(c=>b.includes(c));
+    if (name==='fragrance') warns.push({ingredient:name,reason:'Common irritant'});
+    if (['coconut oil','shea butter'].includes(name)&&conds.includes('acne-prone')) warns.push({ingredient:name,reason:'Comedogenic'});
+    if (ig&&!ib){sc+=2;mx+=2;pos.push({ingredient:name,category:data.cat||'',benefits:data.bn||data.benefits||[],impact:'+2'});}
+    else if(ib){sc-=2;mx+=2;neg.push({ingredient:name,category:data.cat||'',benefits:data.bn||data.benefits||[],impact:'-2'});}
+    else{mx+=1;neu.push({ingredient:name,category:data.cat||'',benefits:data.bn||data.benefits||[],impact:'0'});}
+  }
+  const norm = mx>0?Math.max(0,Math.min(10,((sc+mx)/(2*mx))*10)):5;
+  const c = norm>=7.5?'green':norm>=5?'yellow':norm>=3?'orange':'red';
+  const vt= norm>=7.5?'Highly Recommended':norm>=5?'Moderate Compatibility':norm>=3?'Use With Caution':'Not Recommended';
+  return { scoring: { score:+norm.toFixed(1), verdict:vt, verdict_color:c, positives:pos, negatives:neg, neutral:neu, warnings:warns, total_analyzed:Object.keys(matched).length } };
+}
+
+function _renderBD(id, r) {
+  const el = document.getElementById('bd-'+id); if(!el||!r) return;
+  const pos = r.positives||[], neg = r.negatives||[], neu = r.neutral||[];
+  const sc  = r.score, c = sc>=7.5?'g':sc>=5?'y':sc>=3?'o':'r';
+  const fc  = {g:'var(--sage)',y:'var(--g)',o:'#d4803a',r:'var(--rose)'}[c];
+  const all = [...pos.map(i=>({...i,t:'p'})),...neg.map(i=>({...i,t:'n'})),...neu.map(i=>({...i,t:'u'}))];
+  el.innerHTML =
+    `<div class="bk3"><div class="bks"><div class="bkn g">${pos.length}</div><div class="bkl">Beneficial</div></div><div class="bks"><div class="bkn r">${neg.length}</div><div class="bkl">Avoid</div></div><div class="bks"><div class="bkn m">${neu.length}</div><div class="bkl">Neutral</div></div></div>` +
+    `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.1em;"><span>Compatibility Score</span><span>${(r.score||0).toFixed(1)}/10</span></div><div class="cbar"><div class="cfil" data-w="${(r.score||0)*10}" style="width:0;background:${fc}"></div></div></div>` +
+    ((r.warnings||[]).length?`<div style="padding:8px 10px;background:rgba(201,123,110,.05);border:1px solid rgba(201,123,110,.14);border-radius:3px;margin-bottom:9px;">${(r.warnings||[]).map(w=>`<div style="font-size:10px;color:var(--rose);margin-bottom:2px;">⚠ <strong style="text-transform:capitalize">${w.ingredient||w.name}</strong> — ${w.reason}</div>`).join('')}</div>`:'') +
+    `<div>${all.map(i=>`<div class="ir ${i.t}"><div class="id_ ${i.t}"></div><div style="flex:1"><div class="in_">${i.ingredient||i.name}</div><div class="id2">${(i.benefits||i.bn||[]).join(' · ')}</div><div class="ic_">${i.category||i.cat||''}</div></div><div class="ii_ ${i.t}">${i.impact}</div></div>`).join('')}</div>`;
+  setTimeout(()=>el.querySelectorAll('.cfil').forEach(f=>f.style.width=f.dataset.w+'%'),60);
+}
+
+// ── PROFILE PANEL ──────────────────────────────────────────────────────────
+async function openProf() {
+  document.getElementById('prof-ov').classList.add('on');
+  if (!S.user) return;
+
+  // Refresh from server if logged in
+  if (S.loggedIn) {
+    const me = await api('/api/auth/me');
+    if (me.success) { S.user.analyses = me.analyses; S.user.products = me.products; }
+  }
+
+  const ini = S.user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('pav').textContent = ini;
+  document.getElementById('p-nm').textContent = S.user.name;
+  document.getElementById('p-em').textContent = S.user.email;
+
+  const anals = [...(S.user.analyses||[])];
+  document.getElementById('p-anals').innerHTML = anals.length
+    ? anals.map(a=>`<div class="pi"><div class="pi-dt">${a.date||a.created_at||''}</div><div class="pi-ty">${a.skin_type} skin</div><div class="pi-mt">${a.has_acne?'Acne-prone detected':'No acne flags'}</div></div>`).join('')
+    : '<div style="font-size:11px;color:var(--muted);font-weight:300;padding:6px 0;">No analyses yet.</div>';
+
+  const prods = [...(S.user.products||[]), ...S.prods.filter(p=>p.score!==null).map(p=>({product_name:p.name,score:p.score,date:'This session'}))];
+  document.getElementById('p-prods').innerHTML = prods.length
+    ? prods.map(p=>{const cl=p.score>=7.5?'g':p.score>=5?'y':p.score>=3?'o':'r';return`<div class="pi"><div class="pi-dt">${p.date||p.created_at||''}</div><div style="display:flex;align-items:center;gap:8px;"><div class="pi-ty">${p.product_name||p.name}</div><span class="spill ${cl}" style="font-size:16px">${(p.score||0).toFixed(1)}</span></div></div>`}).join('')
+    : '<div style="font-size:11px;color:var(--muted);font-weight:300;padding:6px 0;">No products scored yet.</div>';
+}
+
+function closeProf() { document.getElementById('prof-ov').classList.remove('on'); }
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg, ms=2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), ms);
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+(async () => {
+  // Check if already logged in via session
+  const me = await api('/api/auth/me');
+  if (me.success) {
+    S.loggedIn = true;
+    S.user = { ...me.user, analyses: me.analyses||[], products: me.products||[] };
+  }
+})();
+</script>
+</body>
+</html>

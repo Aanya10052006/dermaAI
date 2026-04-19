@@ -1,0 +1,18 @@
+# Ignore datasets
+acne_raw/
+celeba_raw/
+sephora/
+
+# Python temporary files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environments
+venv/
+.env
+
+# Models and images (depending on if you want them on GitHub)
+# Keep them for now since they were already tracked, 
+# but usually large .pkl files are managed with Git LFS or excluded.
